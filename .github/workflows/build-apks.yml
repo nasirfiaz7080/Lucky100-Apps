@@ -1,0 +1,50 @@
+
+name: Build Lucky100 APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Extract project
+        run: |
+          unzip -q Lucky100_GitHub_Build_Files.zip
+          ls -la Lucky100_GitHub_Build
+
+      - name: Build Admin and Player APKs
+        working-directory: Lucky100_GitHub_Build
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucky100-Admin-and-Player-APKs
+          path: |
+            Lucky100_GitHub_Build/admin/build/outputs/apk/debug/admin-debug.apk
+            Lucky100_GitHub_Build/player/build/outputs/apk/debug/player-debug.apk
+          if-no-files-found: error
